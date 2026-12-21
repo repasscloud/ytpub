@@ -11,24 +11,42 @@ static class Publisher
             throw result.Exception ?? new IOException("Upload incomplete");
     }
 
-    public static async Task Upload(YouTubeService api, Episode e, string description,
-        DateTimeOffset? schedule, string manifest, string channel)
+    public static async Task Upload(YouTubeService api, Episode e, Metadata m, string manifest, string channel)
     {
+        var parts = new List<string> {"snippet", "status"};
         var video = new Video
         {
             Snippet = new VideoSnippet
             {
-                Title = e.Title, Description = description, CategoryId = e.CategoryId,
-                Tags = e.Tags, DefaultLanguage = e.Language
+                Title = e.Title, Description = m.Description, CategoryId = e.CategoryId,
+                Tags = e.Tags, DefaultLanguage = e.Language, DefaultAudioLanguage = e.AudioLanguage ?? e.Language
             },
             Status = new VideoStatus
             {
-                PrivacyStatus = e.Privacy, PublishAtDateTimeOffset = schedule,
-                SelfDeclaredMadeForKids = e.MadeForKids, ContainsSyntheticMedia = e.ContainsSyntheticMedia
+                PrivacyStatus = e.Privacy, PublishAtDateTimeOffset = m.Schedule,
+                SelfDeclaredMadeForKids = e.MadeForKids, ContainsSyntheticMedia = e.ContainsSyntheticMedia,
+                License = e.License, Embeddable = e.Embeddable, PublicStatsViewable = e.PublicStatsViewable
             }
         };
+        if (m.Recorded != null)
+        {
+            video.RecordingDetails = new VideoRecordingDetails { RecordingDateDateTimeOffset = m.Recorded };
+            parts.Add("recordingDetails");
+        }
+        if (e.PaidProductPlacement != null)
+        {
+            video.PaidProductPlacementDetails = new VideoPaidProductPlacementDetails
+                { HasPaidProductPlacement = e.PaidProductPlacement };
+            parts.Add("paidProductPlacementDetails");
+        }
+        if (m.Localizations.Count > 0)
+        {
+            video.Localizations = m.Localizations.ToDictionary(l => l.Key,
+                l => new VideoLocalization { Title = l.Value.Title, Description = l.Value.Description });
+            parts.Add("localizations");
+        }
         using var file = File.OpenRead(e.Video);
-        var request = api.Videos.Insert(video,"snippet,status",file,"application/octet-stream");
+        var request = api.Videos.Insert(video,string.Join(",",parts),file,"application/octet-stream");
         request.NotifySubscribers = e.NotifySubscribers;
         request.ChunkSize = 8*1024*1024;
         request.ProgressChanged += p => Console.Error.Write($"\rUploaded {p.BytesSent * 100.0/file.Length:F1}%");

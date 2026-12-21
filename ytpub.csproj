@@ -6,8 +6,16 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>ytpub</ToolCommandName>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
+    <Authors>Danijel-James Wynyard-McClay</Authors>
+    <Description>Command-line YouTube uploader driven by a JSON manifest per episode.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>youtube;upload;podcast;cli</PackageTags>
   </PropertyGroup>
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="/"/>
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Google.Apis.YouTube.v3" Version="1.79.0.4355"/>
   </ItemGroup>

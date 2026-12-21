@@ -4,11 +4,19 @@ using System.Text.RegularExpressions;
 
 record Caption(string File, string Language, string Name);
 
+record Translation(string Title, string? DescriptionFile = null);
+
+record Metadata(string Description, DateTimeOffset? Schedule, DateTimeOffset? Recorded,
+    Dictionary<string, (string Title, string Description)> Localizations);
+
 record Episode(string Channel, string Video, string Title, bool MadeForKids,
     string? DescriptionFile = null, string? Thumbnail = null, Caption[]? Subtitles = null,
     string? PlaylistId = null, string Privacy = "private", string? PublishAt = null,
     string CategoryId = "24", string Language = "en-AU", string[]? Tags = null,
-    bool NotifySubscribers = false, bool? ContainsSyntheticMedia = null)
+    bool NotifySubscribers = false, bool? ContainsSyntheticMedia = null,
+    string? AudioLanguage = null, string? RecordingDate = null, string? License = null,
+    bool? Embeddable = null, bool? PublicStatsViewable = null, bool? PaidProductPlacement = null,
+    Dictionary<string, Translation>? Localizations = null)
 {
     public static Episode Load(string path)
     {
@@ -39,21 +47,52 @@ record Episode(string Channel, string Video, string Title, bool MadeForKids,
         Console.WriteLine($"OK  {path} ({stream.Length:N0} bytes)");
     }
 
-    public (string Description, DateTimeOffset? Schedule) Validate()
+    static void CheckText(string title, string description)
+    {
+        if (string.IsNullOrWhiteSpace(title) || title.Length > 100 ||
+            System.Text.Encoding.UTF8.GetByteCount(description) > 5000 ||
+            (title + description).IndexOfAny(['<','>']) >= 0)
+            throw new Exception("Check title (1–100), description (5000 UTF-8 bytes) and remove < or >");
+    }
+
+    static bool IsLanguage(string? code) =>
+        code != null && Regex.IsMatch(code, @"\A[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*\z");
+
+    public Metadata Validate()
     {
         CheckAlias(Channel);
         CheckFile(Video, ".mp4 .mov .webm .mkv .m4v .avi");
         if (Thumbnail != null) CheckFile(Thumbnail, ".jpg .jpeg .png", 2*1024*1024);
         if (DescriptionFile != null) CheckFile(DescriptionFile, ".txt .md");
         var description = DescriptionFile == null ? "" : File.ReadAllText(DescriptionFile);
-        if (string.IsNullOrWhiteSpace(Title) || Title.Length > 100 ||
-            System.Text.Encoding.UTF8.GetByteCount(description) > 5000 ||
-            (Title + description).IndexOfAny(['<','>']) >= 0)
-            throw new Exception("Check title (1–100), description (5000 UTF-8 bytes) and remove < or >");
+        CheckText(Title, description);
         if (Privacy is not ("private" or "public" or "unlisted")) throw new Exception("Invalid privacy");
-        if (!Regex.IsMatch(CategoryId, "^[0-9]+$") || string.IsNullOrWhiteSpace(Language)
+        if (!Regex.IsMatch(CategoryId, "^[0-9]+$") || !IsLanguage(Language)
+            || AudioLanguage != null && !IsLanguage(AudioLanguage)
             || PlaylistId != null && !Regex.IsMatch(PlaylistId, "^[a-zA-Z0-9_-]+$"))
-            throw new Exception("Invalid category, language or playlist ID");
+            throw new Exception("Invalid category, language, audio language or playlist ID");
+        if (License is not (null or "youtube" or "creativeCommon"))
+            throw new Exception("License must be youtube or creativeCommon");
+        DateTimeOffset? recorded = null;
+        if (RecordingDate != null)
+        {
+            var styles = System.Globalization.DateTimeStyles.AssumeUniversal | System.Globalization.DateTimeStyles.AdjustToUniversal;
+            if (!Regex.IsMatch(RecordingDate, @"^\d{4}-\d\d-\d\d(T\d\d:\d\d:\d\d(Z|[+-]\d\d:\d\d))?$")
+                || !DateTimeOffset.TryParse(RecordingDate, System.Globalization.CultureInfo.InvariantCulture, styles, out var date)
+                || date > DateTimeOffset.UtcNow)
+                throw new Exception("recordingDate must be a past date such as 2026-12-18 or 2026-12-18T19:00:00+10:30");
+            recorded = date.ToUniversalTime();
+        }
+        var localized = new Dictionary<string, (string Title, string Description)>();
+        foreach (var (code, t) in Localizations ?? [])
+        {
+            if (!IsLanguage(code) || code.Equals(Language, StringComparison.OrdinalIgnoreCase) || t == null)
+                throw new Exception($"Invalid localization language {code} (must differ from language)");
+            if (t.DescriptionFile != null) CheckFile(t.DescriptionFile, ".txt .md");
+            var text = t.DescriptionFile == null ? "" : File.ReadAllText(t.DescriptionFile);
+            CheckText(t.Title, text);
+            localized[code] = (t.Title, text);
+        }
         if (Tags != null && (Tags.Any(string.IsNullOrWhiteSpace) ||
             Tags.Sum(t => t.Length + (t.Contains(' ') ? 2 : 0)) + Tags.Length - 1 > 500))
             throw new Exception("Invalid or excessive tags");
@@ -74,6 +113,7 @@ record Episode(string Channel, string Video, string Title, bool MadeForKids,
             schedule = time.ToUniversalTime();
         }
         Console.WriteLine($"{Channel} | {Title} | {Privacy} | {schedule:O}");
-        return (description, schedule);
+        Console.WriteLine($"language {Language} | audio {AudioLanguage ?? Language} | recorded {recorded:yyyy-MM-dd} | license {License ?? "default"} | localizations {localized.Count}");
+        return new Metadata(description, schedule, recorded, localized);
     }
 }

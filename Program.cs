@@ -30,7 +30,7 @@ try
     var login = args is ["auth","login",_];
     string alias;
     Episode? episode = null;
-    (string Description, DateTimeOffset? Schedule) metadata = default;
+    Metadata? metadata = null;
     if (args is ["upload",_] or ["upload",_,"--dry-run"])
     {
         episode = Episode.Load(args[1]);
@@ -70,7 +70,7 @@ try
         return 0;
     }
     if (episode != null)
-        await Publisher.Upload(api, episode, metadata.Description!, metadata.Schedule, args[1], channel.Id);
+        await Publisher.Upload(api, episode, metadata!, args[1], channel.Id);
     else if (args[0] == "status")
     {
         var query = api.Videos.List("snippet,status,processingDetails");

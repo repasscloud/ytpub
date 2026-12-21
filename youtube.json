@@ -14,9 +14,17 @@
   "tags": ["podcast", "spirituality"],
   "categoryId": "24",
   "language": "en-AU",
+  "audioLanguage": "en-AU",
+  "recordingDate": "2026-12-18",
   "madeForKids": false,
+  "containsSyntheticMedia": false,
+  "paidProductPlacement": false,
+  "license": "youtube",
+  "embeddable": true,
+  "publicStatsViewable": true,
   "notifySubscribers": false,
   "privacy": "private",
   "publishAt": null,
-  "playlistId": null
+  "playlistId": null,
+  "localizations": null
 }
