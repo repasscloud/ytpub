@@ -66,7 +66,7 @@ try
         throw new Exception("Channel mismatch. Log in with the original account or use a new alias.");
     if (login)
     {
-        File.WriteAllText(profile, JsonSerializer.Serialize(new {channel.Id,channel.Snippet.Title}));
+        File.WriteAllText(profile, JsonSerializer.Serialize(new ChannelRecord(channel.Id, channel.Snippet.Title), AppJson.Default.ChannelRecord));
         return 0;
     }
     if (episode != null)

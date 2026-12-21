@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/icon.png" alt="ytpub icon" width="128" height="128">
+</p>
+
 # ytpub
 
 Upload videos to YouTube from the command line. Each episode has a JSON manifest that sets the video file, title, description, thumbnail, captions, playlist, languages, recording date, licence and visibility.

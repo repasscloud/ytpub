@@ -54,7 +54,7 @@ static class Publisher
         if (File.Exists(receipt)) throw new Exception($"Check existing receipt before uploading again: {receipt}");
         // Reserve the manifest even if the server response is lost.
         using (var output = new FileStream(receipt, FileMode.CreateNew, FileAccess.Write))
-            JsonSerializer.Serialize(output, new {channel, e.Video, state = "started"});
+            JsonSerializer.Serialize(output, new StartedReceipt(channel, e.Video, "started"), AppJson.Default.StartedReceipt);
         Complete(await request.UploadAsync());
         var id = request.ResponseBody.Id ?? throw new Exception("No video ID returned");
         Console.WriteLine($"\nhttps://youtu.be/{id}");
@@ -62,7 +62,7 @@ static class Publisher
         void Save(string step)
         {
             done.Add(step);
-            File.WriteAllText(receipt + ".tmp", JsonSerializer.Serialize(new {channel, e.Video, id, done}));
+            File.WriteAllText(receipt + ".tmp", JsonSerializer.Serialize(new ProgressReceipt(channel, e.Video, id, done), AppJson.Default.ProgressReceipt));
             File.Move(receipt + ".tmp", receipt, true);
             Console.WriteLine(step);
         }

@@ -25,9 +25,11 @@ record Episode(string Channel, string Video, string Title, bool MadeForKids,
             RespectRequiredConstructorParameters = true,
             RespectNullableAnnotations = true,
             AllowDuplicateProperties = false,
-            UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow
+            UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+            TypeInfoResolver = AppJson.Default
         };
-        return JsonSerializer.Deserialize<Episode>(File.ReadAllText(path), options)
+        var info = (System.Text.Json.Serialization.Metadata.JsonTypeInfo<Episode>)options.GetTypeInfo(typeof(Episode));
+        return JsonSerializer.Deserialize(File.ReadAllText(path), info)
             ?? throw new Exception("Empty manifest");
     }
 
