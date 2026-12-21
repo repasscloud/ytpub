@@ -5,8 +5,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-21
+
 ### Added
 
+- Native AOT single-file binaries for macOS (arm64, x64) and Linux (x64, arm64), with no .NET runtime needed. Build them with `scripts/build-native.sh`.
+- Homebrew formula (`Formula/ytpub.rb`): `brew tap repasscloud/ytpub https://github.com/repasscloud/ytpub && brew install repasscloud/ytpub/ytpub`.
+- GitHub Actions release workflow. Pushing a `v*` tag builds, smoke-tests and publishes all four binaries with SHA-256 checksums.
+- `scripts/update-formula.sh` regenerates the formula from a release's checksums.
+- `ytpub --version`.
 - App icon (`assets/icon.svg`, `assets/icon.png`), shown in the README and embedded in the NuGet package.
 
 ### Changed
@@ -48,7 +55,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Upload receipts to prevent repeat submissions from the same manifest.
 - Offline `smoke.sh` checks.
 
-[Unreleased]: ../../compare/v1.2.0...HEAD
+[Unreleased]: ../../compare/v1.3.0...HEAD
+[1.3.0]: ../../compare/v1.2.0...v1.3.0
 [1.2.0]: ../../compare/v1.1.0...v1.2.0
 [1.1.0]: ../../compare/v1.0.0...v1.1.0
 [1.0.0]: ../../releases/tag/v1.0.0

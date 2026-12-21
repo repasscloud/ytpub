@@ -6,28 +6,45 @@
 
 Upload videos to YouTube from the command line. Each episode has a JSON manifest that sets the video file, title, description, thumbnail, captions, playlist, languages, recording date, licence and visibility.
 
-## Requirements
-
-- [.NET 10 SDK](https://dotnet.microsoft.com/download) on macOS, Linux or Windows
-- A Google account that owns or manages the YouTube channel
-- A Google Cloud project with the **YouTube Data API v3** enabled
-
 ## Install
 
-From this directory, install the bundled package as a global tool:
+### Homebrew (macOS and Linux)
 
-    dotnet tool install --global ytpub --version 1.2.0 --add-source "$PWD/packages"
+    brew tap repasscloud/ytpub https://github.com/repasscloud/ytpub
+    brew install repasscloud/ytpub/ytpub
 
-To upgrade an existing install, use `dotnet tool update` with the same arguments.
+This installs a single native binary (Apple Silicon, Intel, Linux x64 and Linux arm64). It doesn't need .NET. Upgrade with `brew upgrade ytpub`.
 
-If `ytpub` is not found afterwards, add the .NET tools folder to your `PATH`:
+### Release download
+
+Download `ytpub-<version>-<platform>.tar.gz` from [Releases](https://github.com/repasscloud/ytpub/releases), check it against its `.sha256` file, extract it, and put `ytpub` somewhere on your `PATH`, such as `/usr/local/bin`.
+
+The Linux binaries are built on Ubuntu 24.04 and need glibc 2.39 or newer, plus OpenSSL 3 (`libssl3`).
+
+### .NET global tool
+
+With the [.NET 10 SDK](https://dotnet.microsoft.com/download) on macOS, Linux or Windows:
+
+    dotnet tool install --global ytpub --version 1.3.0 --add-source "$PWD/packages"
+
+Run this from a clone of this repository. To upgrade, use `dotnet tool update` with the same arguments. If `ytpub` is not found afterwards, add the .NET tools folder to your `PATH`:
 
 | OS | Tools folder |
 | --- | --- |
 | macOS / Linux | `~/.dotnet/tools` (e.g. `export PATH="$HOME/.dotnet/tools:$PATH"` in `~/.zshrc` or `~/.bashrc`) |
 | Windows | `%USERPROFILE%\.dotnet\tools` (the installer normally adds this) |
 
-To build from source, run `dotnet pack -c Release -o packages` and then install as above.
+### Build from source
+
+    dotnet pack -c Release -o packages        # .NET tool package
+    scripts/build-native.sh                   # native binary for this machine → dist/
+    scripts/build-native.sh osx-arm64 osx-x64 # both Mac architectures
+
+Native builds need the platform toolchain: Xcode command line tools on macOS, or `clang` and `zlib1g-dev` on Linux.
+
+## Before you start
+
+You need a Google account that owns or manages the YouTube channel, and a Google Cloud project with the **YouTube Data API v3** enabled.
 
 ## Set up Google OAuth
 
@@ -175,6 +192,7 @@ The upload writes `youtube.json.receipt.json` next to the manifest to record its
 
 ## Other commands
 
+    ytpub --version
     ytpub status VIDEO_ID      # upload/processing/privacy status
     ytpub scheduled            # future scheduled videos on the channel
     ytpub playlists            # playlist IDs, visibility and size

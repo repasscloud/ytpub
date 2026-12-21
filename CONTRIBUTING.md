@@ -29,9 +29,13 @@ To test against the real API, use a private test channel and `"privacy": "privat
 ## Releasing (maintainers)
 
 1. Move the **Unreleased** notes into a new version section in `CHANGELOG.md`.
-2. Bump `<Version>` in `ytpub.csproj` and the version in the README install command.
-3. Run `dotnet pack -c Release -o packages` and `bash smoke.sh`.
-4. Commit, then tag: `git tag -a vX.Y.Z -m "vX.Y.Z"`.
+2. Bump `<Version>` in `ytpub.csproj` and the version in the README's .NET tool install command.
+3. Run `dotnet pack -c Release -o packages`, `bash smoke.sh` and `scripts/build-native.sh`.
+4. Commit and push, then tag and push the tag: `git tag -a vX.Y.Z -m "vX.Y.Z" && git push origin vX.Y.Z`.
+5. The **release** workflow builds the binaries for macOS and Linux, smoke-tests them and creates the GitHub release.
+6. Once the release exists, run `scripts/update-formula.sh X.Y.Z`, check the result with `brew install --build-from-source ./Formula/ytpub.rb && brew test ytpub`, then commit and push `Formula/ytpub.rb`.
+
+Native AOT notes: `Google.Apis*` and `Newtonsoft.Json` rely on reflection, so `ytpub.csproj` roots them with `TrimmerRootAssembly`. Don't remove those lines. Without them the binary builds, but every API call fails at runtime. Keep app JSON on the source-generated `AppJson` context in `Json.cs`.
 
 ## Licence
 

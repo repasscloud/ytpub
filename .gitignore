@@ -3,3 +3,4 @@ obj/
 client_secret*.json
 *.receipt.json*
 swm-episodes/
+dist/

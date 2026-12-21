@@ -7,6 +7,7 @@ using Google.Apis.YouTube.v3.Data;
 using System.Text.Json;
 
 const string usage = """
+ytpub --version
 ytpub auth login ALIAS
 ytpub auth list
 ytpub upload MANIFEST [--dry-run]
@@ -17,6 +18,12 @@ ytpub playlists [--channel ALIAS]
 try
 {
     if (args is [] or ["--help"] or ["-h"]) { Console.WriteLine(usage); return 0; }
+    if (args is ["--version"] or ["-v"])
+    {
+        Console.WriteLine(typeof(Episode).Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false)
+            .OfType<System.Reflection.AssemblyInformationalVersionAttribute>().FirstOrDefault()?.InformationalVersion ?? "unknown");
+        return 0;
+    }
     var root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".ytpub");
     var profiles = Path.Combine(root, "channels");
     var saved = Directory.Exists(profiles) ? Directory.GetFiles(profiles, "*.json") : [];

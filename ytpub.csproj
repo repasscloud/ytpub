@@ -6,14 +6,29 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>ytpub</ToolCommandName>
-    <Version>1.2.0</Version>
+    <Version>1.3.0</Version>
     <Authors>Danijel-James Wynyard-McClay</Authors>
     <Description>Command-line YouTube uploader driven by a JSON manifest per episode.</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>icon.png</PackageIcon>
     <PackageTags>youtube;upload;podcast;cli</PackageTags>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
+  <!-- Native AOT single binary: dotnet publish -r <rid> -p:PublishAot=true (see scripts/build-native.sh) -->
+  <PropertyGroup Condition="'$(PublishAot)' == 'true'">
+    <PackAsTool>false</PackAsTool>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <StripSymbols>true</StripSymbols>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Google.Apis and Newtonsoft.Json use reflection; keep them whole so the trimmer doesn't break them. -->
+    <TrimmerRootAssembly Include="Newtonsoft.Json"/>
+    <TrimmerRootAssembly Include="Google.Apis"/>
+    <TrimmerRootAssembly Include="Google.Apis.Core"/>
+    <TrimmerRootAssembly Include="Google.Apis.Auth"/>
+    <TrimmerRootAssembly Include="Google.Apis.YouTube.v3"/>
+  </ItemGroup>
   <ItemGroup>
     <None Include="README.md" Pack="true" PackagePath="/"/>
     <None Include="assets/icon.png" Pack="true" PackagePath="/"/>
