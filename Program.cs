@@ -12,6 +12,7 @@ ytpub auth list
 ytpub upload MANIFEST [--dry-run]
 ytpub status VIDEO_ID [--channel ALIAS]
 ytpub scheduled [--channel ALIAS]
+ytpub playlists [--channel ALIAS]
 """;
 try
 {
@@ -38,8 +39,8 @@ try
         alias = episode.Channel;
     }
     else if (login) alias = args[2];
-    else if (args is ["status",_,"--channel",_] or ["scheduled","--channel",_]) alias = args[^1];
-    else if (args is ["status",_] or ["scheduled"])
+    else if (args is ["status",_,"--channel",_] or ["scheduled" or "playlists","--channel",_]) alias = args[^1];
+    else if (args is ["status",_] or ["scheduled" or "playlists"])
         alias = saved.Length == 1 ? Path.GetFileNameWithoutExtension(saved[0])
             : throw new Exception("Log in first or specify --channel ALIAS");
     else throw new Exception(usage);
@@ -77,6 +78,25 @@ try
         var v = (await query.ExecuteAsync()).Items.SingleOrDefault();
         if (v == null || v.Snippet.ChannelId != channel.Id) throw new Exception("Video not found on selected channel");
         Console.WriteLine($"{v.Snippet.Title}\n{v.Status.UploadStatus} {v.ProcessingDetails?.ProcessingStatus} {v.Status.PrivacyStatus} {v.Status.PublishAtDateTimeOffset:O} {v.Status.FailureReason} {v.Status.RejectionReason}");
+    }
+    else if (args[0] == "playlists")
+    {
+        var query = api.Playlists.List("snippet,status,contentDetails");
+        query.Mine = true;
+        query.MaxResults = 50;
+        var count = 0;
+        Console.WriteLine("Playlist ID\tVisibility\tVideos\tTitle");
+        do
+        {
+            var page = await query.ExecuteAsync();
+            foreach (var item in page.Items)
+            {
+                Console.WriteLine($"{item.Id}\t{item.Status?.PrivacyStatus}\t{item.ContentDetails?.ItemCount}\t{item.Snippet.Title}");
+                count++;
+            }
+            query.PageToken = page.NextPageToken;
+        } while (!string.IsNullOrEmpty(query.PageToken));
+        Console.WriteLine($"{count} playlists");
     }
     else
     {
