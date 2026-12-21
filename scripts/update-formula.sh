@@ -14,7 +14,6 @@ cat > Formula/ytpub.rb <<RUBY
 class Ytpub < Formula
   desc "Upload videos to YouTube from a JSON manifest per episode"
   homepage "https://github.com/$repo"
-  version "$version"
   license "MIT"
 
   on_macos do

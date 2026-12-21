@@ -1,7 +1,6 @@
 class Ytpub < Formula
   desc "Upload videos to YouTube from a JSON manifest per episode"
   homepage "https://github.com/repasscloud/ytpub"
-  version "1.3.0"
   license "MIT"
 
   on_macos do
