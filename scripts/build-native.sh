@@ -16,7 +16,9 @@ mkdir -p dist
 for rid in "$@"; do
   out="dist/$rid"
   rm -rf "$out"
-  dotnet publish ytpub.csproj -c Release -r "$rid" -p:PublishAot=true -o "$out"
+  # Restore explicitly: an earlier RID-less build can leave obj/ without this target.
+  dotnet restore ytpub.csproj -r "$rid" -p:PublishAot=true
+  dotnet publish ytpub.csproj -c Release -r "$rid" -p:PublishAot=true --no-restore -o "$out"
   rm -f "$out"/*.dbg "$out"/*.dsym "$out"/*.pdb
   rm -rf "$out"/*.dSYM
   cp LICENSE README.md "$out/"

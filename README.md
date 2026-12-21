@@ -25,7 +25,7 @@ The Linux binaries are built on Ubuntu 24.04 and need glibc 2.39 or newer, plus 
 
 With the [.NET 10 SDK](https://dotnet.microsoft.com/download) on macOS, Linux or Windows:
 
-    dotnet tool install --global ytpub --version 1.3.0 --add-source "$PWD/packages"
+    dotnet tool install --global ytpub --version 1.4.0 --add-source "$PWD/packages"
 
 Run this from a clone of this repository. To upgrade, use `dotnet tool update` with the same arguments. If `ytpub` is not found afterwards, add the .NET tools folder to your `PATH`:
 
@@ -146,7 +146,7 @@ Paths must be absolute and literal. `~`, `$HOME` and `%USERPROFILE%` are not exp
 | `categoryId` | | Category | Default `24` (Entertainment). `22` is People & Blogs, `27` is Education, `28` is Science & Technology |
 | `language` | | **Title and description language** | BCP-47 code. Default `en-AU` |
 | `audioLanguage` | | **Video language** | Spoken language. Defaults to `language` |
-| `recordingDate` | | **Recording date** | `2026-12-18`, or `2026-12-18T19:00:00+10:30`. Must not be in the future |
+| `recordingDate` | | **Recording date** | `2026-12-18`, or `2026-12-18T19:00:00+10:30`. Must not be in the future. If it's missing, ytpub prints a warning and YouTube shows no recording date |
 | `containsSyntheticMedia` | | Altered content | `true` if realistic altered or synthetic content is present |
 | `paidProductPlacement` | | Paid promotion | `true` if the video has sponsorships or paid placement |
 | `license` | | Licence | `youtube` (Standard YouTube Licence) or `creativeCommon` |
@@ -189,6 +189,14 @@ The YouTube Data API cannot set these, so set them by hand after uploading:
 A real upload sets the visibility straight away, then adds the thumbnail, captions and playlist entry. Use `private` if you want to review first. Publication doesn't wait for those extra steps.
 
 The upload writes `youtube.json.receipt.json` next to the manifest to record its progress, and blocks repeat uploads from the same manifest. Keep the folder writable. If an upload is interrupted, check the receipt and YouTube Studio before moving the receipt aside for a fresh attempt, or finish the missing steps in Studio. "complete" means every API call was made. Check processing separately.
+
+## Fix a video that's already uploaded
+
+    ytpub update VIDEO_ID --recording-date 2026-11-14 --dry-run
+    ytpub update VIDEO_ID --recording-date 2026-11-14
+    ytpub update VIDEO_ID --audio-language en-AU
+
+`update` changes only the fields you pass and leaves the rest of the video as it is. `--dry-run` fetches the video and shows each change as `old -> new` without saving anything. If you have saved more than one channel, add `--channel ALIAS`.
 
 ## Other commands
 

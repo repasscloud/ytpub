@@ -12,6 +12,7 @@ ytpub auth login ALIAS
 ytpub auth list
 ytpub upload MANIFEST [--dry-run]
 ytpub status VIDEO_ID [--channel ALIAS]
+ytpub update VIDEO_ID [--recording-date DATE] [--audio-language CODE] [--channel ALIAS] [--dry-run]
 ytpub scheduled [--channel ALIAS]
 ytpub playlists [--channel ALIAS]
 """;
@@ -38,6 +39,31 @@ try
     string alias;
     Episode? episode = null;
     Metadata? metadata = null;
+    UpdateRequest? update = null;
+    string? channelOption = null;
+    if (args is ["update", _, ..])
+    {
+        DateTimeOffset? date = null; string? audio = null; var dry = false;
+        for (var i = 2; i < args.Length; i++)
+        {
+            string Next() => i + 1 < args.Length ? args[++i] : throw new Exception($"{args[i]} needs a value");
+            switch (args[i])
+            {
+                case "--recording-date": date = Episode.ParseRecordingDate(Next()); break;
+                case "--audio-language":
+                    audio = Next();
+                    if (!Episode.IsLanguage(audio)) throw new Exception("Invalid audio language, e.g. en-AU");
+                    break;
+                case "--channel": channelOption = Next(); break;
+                case "--dry-run": dry = true; break;
+                default: throw new Exception(usage);
+            }
+        }
+        if (!System.Text.RegularExpressions.Regex.IsMatch(args[1], "^[A-Za-z0-9_-]{11}$"))
+            throw new Exception("Expected an 11-character video ID, e.g. 3TL3XKPIjms");
+        if (date == null && audio == null) throw new Exception("Pass --recording-date and/or --audio-language");
+        update = new UpdateRequest(args[1], date, audio, dry);
+    }
     if (args is ["upload",_] or ["upload",_,"--dry-run"])
     {
         episode = Episode.Load(args[1]);
@@ -46,8 +72,9 @@ try
         alias = episode.Channel;
     }
     else if (login) alias = args[2];
+    else if (update != null && channelOption != null) alias = channelOption;
     else if (args is ["status",_,"--channel",_] or ["scheduled" or "playlists","--channel",_]) alias = args[^1];
-    else if (args is ["status",_] or ["scheduled" or "playlists"])
+    else if (args is ["status",_] or ["scheduled" or "playlists"] || update != null)
         alias = saved.Length == 1 ? Path.GetFileNameWithoutExtension(saved[0])
             : throw new Exception("Log in first or specify --channel ALIAS");
     else throw new Exception(usage);
@@ -78,6 +105,37 @@ try
     }
     if (episode != null)
         await Publisher.Upload(api, episode, metadata!, args[1], channel.Id);
+    else if (update != null)
+    {
+        var query = api.Videos.List("snippet,recordingDetails");
+        query.Id = update.VideoId;
+        var v = (await query.ExecuteAsync()).Items.SingleOrDefault();
+        if (v == null || v.Snippet.ChannelId != channel.Id) throw new Exception("Video not found on selected channel");
+        Console.WriteLine(v.Snippet.Title);
+        var body = new Video { Id = v.Id };
+        var parts = new List<string>();
+        if (update.RecordingDate != null)
+        {
+            Console.WriteLine($"recording date: {v.RecordingDetails?.RecordingDateDateTimeOffset?.ToString("yyyy-MM-dd") ?? "not set"} -> {update.RecordingDate:yyyy-MM-dd}");
+            body.RecordingDetails = new VideoRecordingDetails { RecordingDateDateTimeOffset = update.RecordingDate };
+            parts.Add("recordingDetails");
+        }
+        if (update.AudioLanguage != null)
+        {
+            Console.WriteLine($"audio language: {v.Snippet.DefaultAudioLanguage ?? "not set"} -> {update.AudioLanguage}");
+            // videos.update replaces the whole snippet, so send back every writable field unchanged.
+            var s = v.Snippet;
+            body.Snippet = new VideoSnippet
+            {
+                Title = s.Title, Description = s.Description, Tags = s.Tags, CategoryId = s.CategoryId,
+                DefaultLanguage = s.DefaultLanguage, DefaultAudioLanguage = update.AudioLanguage
+            };
+            parts.Add("snippet");
+        }
+        if (update.DryRun) { Console.WriteLine("Dry run: nothing changed."); return 0; }
+        await api.Videos.Update(body, string.Join(",", parts)).ExecuteAsync();
+        Console.WriteLine("updated");
+    }
     else if (args[0] == "status")
     {
         var query = api.Videos.List("snippet,status,processingDetails");
@@ -128,3 +186,5 @@ try
     return 0;
 }
 catch (Exception ex) { Console.Error.WriteLine(ex.Message); return 1; }
+
+record UpdateRequest(string VideoId, DateTimeOffset? RecordingDate, string? AudioLanguage, bool DryRun);

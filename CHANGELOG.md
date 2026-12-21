@@ -5,6 +5,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-21
+
+### Added
+
+- `ytpub update VIDEO_ID --recording-date DATE --audio-language CODE [--channel ALIAS] [--dry-run]` sets the recording date and spoken language on a video that's already uploaded, and changes nothing else.
+- `upload` (including `--dry-run`) warns when `recordingDate` is missing.
+
+### Changed
+
+- The upload summary shows `recorded not set` instead of a blank.
+- `scripts/build-native.sh` restores packages for each target explicitly, so a native build after a plain `dotnet build` no longer fails with NETSDK1047.
+
 ## [1.3.0] - 2026-12-21
 
 ### Added
@@ -55,7 +67,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Upload receipts to prevent repeat submissions from the same manifest.
 - Offline `smoke.sh` checks.
 
-[Unreleased]: ../../compare/v1.3.0...HEAD
+[Unreleased]: ../../compare/v1.4.0...HEAD
+[1.4.0]: ../../compare/v1.3.0...v1.4.0
 [1.3.0]: ../../compare/v1.2.0...v1.3.0
 [1.2.0]: ../../compare/v1.1.0...v1.2.0
 [1.1.0]: ../../compare/v1.0.0...v1.1.0

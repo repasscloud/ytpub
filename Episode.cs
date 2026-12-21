@@ -57,7 +57,17 @@ record Episode(string Channel, string Video, string Title, bool MadeForKids,
             throw new Exception("Check title (1–100), description (5000 UTF-8 bytes) and remove < or >");
     }
 
-    static bool IsLanguage(string? code) =>
+    public static DateTimeOffset ParseRecordingDate(string value)
+    {
+        var styles = System.Globalization.DateTimeStyles.AssumeUniversal | System.Globalization.DateTimeStyles.AdjustToUniversal;
+        if (!Regex.IsMatch(value, @"^\d{4}-\d\d-\d\d(T\d\d:\d\d:\d\d(Z|[+-]\d\d:\d\d))?$")
+            || !DateTimeOffset.TryParse(value, System.Globalization.CultureInfo.InvariantCulture, styles, out var date)
+            || date > DateTimeOffset.UtcNow)
+            throw new Exception("recordingDate must be a past date such as 2026-12-18 or 2026-12-18T19:00:00+10:30");
+        return date.ToUniversalTime();
+    }
+
+    public static bool IsLanguage(string? code) =>
         code != null && Regex.IsMatch(code, @"\A[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*\z");
 
     public Metadata Validate()
@@ -75,16 +85,7 @@ record Episode(string Channel, string Video, string Title, bool MadeForKids,
             throw new Exception("Invalid category, language, audio language or playlist ID");
         if (License is not (null or "youtube" or "creativeCommon"))
             throw new Exception("License must be youtube or creativeCommon");
-        DateTimeOffset? recorded = null;
-        if (RecordingDate != null)
-        {
-            var styles = System.Globalization.DateTimeStyles.AssumeUniversal | System.Globalization.DateTimeStyles.AdjustToUniversal;
-            if (!Regex.IsMatch(RecordingDate, @"^\d{4}-\d\d-\d\d(T\d\d:\d\d:\d\d(Z|[+-]\d\d:\d\d))?$")
-                || !DateTimeOffset.TryParse(RecordingDate, System.Globalization.CultureInfo.InvariantCulture, styles, out var date)
-                || date > DateTimeOffset.UtcNow)
-                throw new Exception("recordingDate must be a past date such as 2026-12-18 or 2026-12-18T19:00:00+10:30");
-            recorded = date.ToUniversalTime();
-        }
+        DateTimeOffset? recorded = RecordingDate == null ? null : ParseRecordingDate(RecordingDate);
         var localized = new Dictionary<string, (string Title, string Description)>();
         foreach (var (code, t) in Localizations ?? [])
         {
@@ -115,7 +116,9 @@ record Episode(string Channel, string Video, string Title, bool MadeForKids,
             schedule = time.ToUniversalTime();
         }
         Console.WriteLine($"{Channel} | {Title} | {Privacy} | {schedule:O}");
-        Console.WriteLine($"language {Language} | audio {AudioLanguage ?? Language} | recorded {recorded:yyyy-MM-dd} | license {License ?? "default"} | localizations {localized.Count}");
+        Console.WriteLine($"language {Language} | audio {AudioLanguage ?? Language} | recorded {(recorded == null ? "not set" : recorded.Value.ToString("yyyy-MM-dd"))} | license {License ?? "default"} | localizations {localized.Count}");
+        if (recorded == null)
+            Console.Error.WriteLine("WARNING: recordingDate is not set, so YouTube will show no recording date. Add e.g. \"recordingDate\": \"2026-12-18\" to the manifest, or set it later with ytpub update VIDEO_ID --recording-date DATE.");
         return new Metadata(description, schedule, recorded, localized);
     }
 }
