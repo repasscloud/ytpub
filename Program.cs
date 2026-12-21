@@ -14,6 +14,8 @@ ytpub upload MANIFEST [--dry-run]
 ytpub status VIDEO_ID [--channel ALIAS]
 ytpub update VIDEO_ID [--recording-date DATE] [--audio-language CODE] [--publish-at TIME|none] [--channel ALIAS] [--dry-run]
 ytpub scheduled [--channel ALIAS]
+ytpub videos [--channel ALIAS] > list.tsv
+ytpub schedule FILE [--channel ALIAS] [--dry-run]
 ytpub playlists [--channel ALIAS]
 """;
 try
@@ -40,6 +42,7 @@ try
     Episode? episode = null;
     Metadata? metadata = null;
     UpdateRequest? update = null;
+    List<ChannelCommands.Line>? scheduleFile = args is ["schedule", var file, ..] ? ChannelCommands.ParseSchedule(file) : null;
     string? channelOption = null;
     if (args is ["update", _, ..])
     {
@@ -64,7 +67,7 @@ try
                 default: throw new Exception(usage);
             }
         }
-        if (!System.Text.RegularExpressions.Regex.IsMatch(args[1], "^[A-Za-z0-9_-]{11}$"))
+        if (!ChannelCommands.IsVideoId(args[1]))
             throw new Exception("Expected an 11-character video ID, e.g. 3TL3XKPIjms");
         if (date == null && audio == null && !schedule)
             throw new Exception("Pass at least one of --recording-date, --audio-language or --publish-at");
@@ -79,8 +82,10 @@ try
     }
     else if (login) alias = args[2];
     else if (update != null && channelOption != null) alias = channelOption;
-    else if (args is ["status",_,"--channel",_] or ["scheduled" or "playlists","--channel",_]) alias = args[^1];
-    else if (args is ["status",_] or ["scheduled" or "playlists"] || update != null)
+    else if (args is ["status",_,"--channel",_] or ["scheduled" or "playlists" or "videos","--channel",_]
+        or ["schedule",_,"--channel",_] or ["schedule",_,"--channel",_,"--dry-run"] or ["schedule",_,"--dry-run","--channel",_])
+        alias = args[Array.IndexOf(args, "--channel") + 1];
+    else if (args is ["status",_] or ["scheduled" or "playlists" or "videos"] or ["schedule",_] or ["schedule",_,"--dry-run"] || update != null)
         alias = saved.Length == 1 ? Path.GetFileNameWithoutExtension(saved[0])
             : throw new Exception("Log in first or specify --channel ALIAS");
     else throw new Exception(usage);
@@ -100,7 +105,8 @@ try
     var mine = api.Channels.List("snippet,contentDetails");
     mine.Mine = true;
     var channel = (await mine.ExecuteAsync()).Items.Single();
-    Console.WriteLine($"{alias}  {channel.Id}  {channel.Snippet.Title}");
+    // stderr, so `ytpub videos > list.tsv` captures only the list.
+    Console.Error.WriteLine($"{alias}  {channel.Id}  {channel.Snippet.Title}");
     if (File.Exists(profile) && JsonDocument.Parse(File.ReadAllText(profile))
         .RootElement.GetProperty("Id").GetString() != channel.Id)
         throw new Exception("Channel mismatch. Log in with the original account or use a new alias.");
@@ -144,14 +150,7 @@ try
             if (st.PrivacyStatus != "private")
                 throw new Exception($"Only private videos can be scheduled; this one is {st.PrivacyStatus}. Make it private in Studio first.");
             Console.WriteLine($"publish at: {Local(st.PublishAtDateTimeOffset) ?? "not scheduled"} -> {Local(update.PublishAt) ?? "not scheduled (stays private)"}");
-            // videos.update replaces the whole status part, so send back every writable field we can read.
-            // YouTube never returns containsSyntheticMedia, so it can't be carried over here.
-            body.Status = new VideoStatus
-            {
-                PrivacyStatus = "private", PublishAtDateTimeOffset = update.PublishAt,
-                License = st.License, Embeddable = st.Embeddable, PublicStatsViewable = st.PublicStatsViewable,
-                SelfDeclaredMadeForKids = st.SelfDeclaredMadeForKids ?? st.MadeForKids
-            };
+            body.Status = ChannelCommands.ScheduleStatus(st, update.PublishAt);
             parts.Add("status");
         }
         if (update.DryRun) { Console.WriteLine("Dry run: nothing changed."); return 0; }
@@ -168,6 +167,8 @@ try
         if (v == null || v.Snippet.ChannelId != channel.Id) throw new Exception("Video not found on selected channel");
         Console.WriteLine($"{v.Snippet.Title}\n{v.Status.UploadStatus} {v.ProcessingDetails?.ProcessingStatus} {v.Status.PrivacyStatus} {v.Status.PublishAtDateTimeOffset:O} {v.Status.FailureReason} {v.Status.RejectionReason}");
     }
+    else if (args[0] == "videos") await ChannelCommands.ListVideos(api, channel);
+    else if (args[0] == "schedule") return await ChannelCommands.Schedule(api, channel, scheduleFile!, args.Contains("--dry-run"));
     else if (args[0] == "playlists")
     {
         var query = api.Playlists.List("snippet,status,contentDetails");
@@ -211,7 +212,7 @@ try
 }
 catch (Exception ex) { Console.Error.WriteLine(ex.Message); return 1; }
 
-static string? Local(DateTimeOffset? time) => time?.ToLocalTime().ToString("yyyy-MM-dd HH:mm 'UTC'zzz");
+static string? Local(DateTimeOffset? time) => ChannelCommands.Local(time);
 
 record UpdateRequest(string VideoId, DateTimeOffset? RecordingDate, string? AudioLanguage,
     bool Schedule, DateTimeOffset? PublishAt, bool DryRun);

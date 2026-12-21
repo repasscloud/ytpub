@@ -21,7 +21,19 @@ sed '/"recordingDate"/d' "$temp/test.json" > "$temp/nodate.json"
 nodate=$(ytpub upload "$temp/nodate.json" --dry-run 2>&1)
 grep -q 'WARNING: recordingDate is not set (optional)' <<<"$nodate"
 grep -q 'Local checks passed' <<<"$nodate"
-for command in "status example" "scheduled" "auth login ../bad" "update 3TL3XKPIjms" "update bad-id --recording-date 2026-01-01" \
+printf '# video_id\tpublish_at\n3TL3XKPIjms\t2000-01-01T10:00:00+10:30\n' > "$temp/past.tsv"
+printf '3TL3XKPIjms\t2999-01-01T10:00\n' > "$temp/noseconds.tsv"
+printf 'not-an-id\t2999-01-01T10:00:00+10:30\n' > "$temp/badid.tsv"
+printf '3TL3XKPIjms\tnone\n3TL3XKPIjms\t-\n' > "$temp/dup.tsv"
+printf '3TL3XKPIjms\t2999-01-01T10:00:00+10:30\nsRSEaH9Auv4\t-\n' > "$temp/good.tsv"
+for f in past noseconds badid dup; do
+  if ytpub schedule "$temp/$f.tsv" --dry-run; then exit 1; fi
+done
+# A valid file parses offline, then stops at login because no channel is saved.
+good=$(ytpub schedule "$temp/good.tsv" --dry-run 2>&1 || true)
+grep -q '1 to schedule or cancel, 1 left as is' <<<"$good"
+grep -q 'Log in first' <<<"$good"
+for command in "videos" "status example" "scheduled" "auth login ../bad" "update 3TL3XKPIjms" "update bad-id --recording-date 2026-01-01" \
     "update 3TL3XKPIjms --recording-date 2999-01-01" "update 3TL3XKPIjms --audio-language English" "update 3TL3XKPIjms --recording-date" \
     "update 3TL3XKPIjms --recording-date 2026-01-01" "update 3TL3XKPIjms --publish-at 2000-01-01T00:00:00Z" \
     "update 3TL3XKPIjms --publish-at 2027-01-09T19:00" "update 3TL3XKPIjms --publish-at tomorrow" "update 3TL3XKPIjms --publish-at"; do

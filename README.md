@@ -25,7 +25,7 @@ The Linux binaries are built on Ubuntu 24.04 and need glibc 2.39 or newer, plus 
 
 With the [.NET 10 SDK](https://dotnet.microsoft.com/download) on macOS, Linux or Windows:
 
-    dotnet tool install --global ytpub --version 1.5.0 --add-source "$PWD/packages"
+    dotnet tool install --global ytpub --version 1.6.0 --add-source "$PWD/packages"
 
 Run this from a clone of this repository. To upgrade, use `dotnet tool update` with the same arguments. If `ytpub` is not found afterwards, add the .NET tools folder to your `PATH`:
 
@@ -203,6 +203,27 @@ The upload writes `youtube.json.receipt.json` next to the manifest to record its
 `--publish-at` schedules or reschedules a private video. It uses the same format as `publishAt` in the manifest: a future time with seconds and a UTC offset. `--publish-at none` cancels the schedule, and the video stays private. Only private videos that have never been published can be scheduled.
 
 YouTube's API replaces a video's whole visibility settings in one go. So when you change the schedule, ytpub reads the current licence, embedding, likes and made-for-kids settings and sends them back unchanged. YouTube never reports the *altered or synthetic content* setting, though, so ytpub can't carry it over. If you set `containsSyntheticMedia` to `true` when you uploaded, check that setting in Studio after rescheduling.
+
+## List and schedule all videos
+
+    ytpub videos > list.tsv
+    # edit the publish_at column in list.tsv
+    ytpub schedule list.tsv --dry-run
+    ytpub schedule list.tsv
+
+`videos` lists every upload on the channel, oldest first, as tab-separated columns: `video_id`, `publish_at`, `visibility`, `published` and `title`. It opens directly in a spreadsheet. `publish_at` is written in the same format the manifest uses, in your local timezone.
+
+`schedule` reads the first two columns of each line. Lines starting with `#` are ignored.
+
+| `publish_at` value | Effect |
+| --- | --- |
+| `2026-12-22T10:00:00+10:30` | Schedule or reschedule for that time |
+| `none` | Cancel the schedule. The video stays private |
+| `-` | Leave the video as it is |
+
+ytpub checks the whole file before it calls the API. A past time, a missing offset or a repeated video stops the run before anything changes. Public and unlisted videos can't be scheduled, so they're reported as `SKIP`, and the rest of the file still runs. Videos already at the requested time are reported as `SAME`.
+
+Each change costs 50 units of YouTube API quota. The default quota is 10,000 a day, so that's about 200 changes. The note under [Fix a video that's already uploaded](#fix-a-video-thats-already-uploaded) about the altered-content setting applies here too.
 
 ## Other commands
 

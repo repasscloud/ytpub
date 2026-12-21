@@ -5,6 +5,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-22
+
+### Added
+
+- `ytpub videos [--channel ALIAS]` lists every upload on the channel as tab-separated columns: video ID, scheduled publish time, visibility, published time and title.
+- `ytpub schedule FILE [--channel ALIAS] [--dry-run]` schedules, reschedules or cancels many videos from an edited `ytpub videos` list. It checks the whole file before calling the API, skips videos that can't be scheduled, and reports each change.
+
+### Changed
+
+- The channel line that commands print after logging in now goes to stderr, so `ytpub videos > list.tsv` captures only the list.
+
 ## [1.5.0] - 2026-12-21
 
 ### Added
@@ -85,7 +96,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Upload receipts to prevent repeat submissions from the same manifest.
 - Offline `smoke.sh` checks.
 
-[Unreleased]: ../../compare/v1.5.0...HEAD
+[Unreleased]: ../../compare/v1.6.0...HEAD
+[1.6.0]: ../../compare/v1.5.0...v1.6.0
 [1.5.0]: ../../compare/v1.4.1...v1.5.0
 [1.4.1]: ../../compare/v1.4.0...v1.4.1
 [1.4.0]: ../../compare/v1.3.0...v1.4.0
