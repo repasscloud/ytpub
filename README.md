@@ -19,7 +19,7 @@ To upgrade an existing install, use `dotnet tool update` with the same arguments
 If `ytpub` is not found afterwards, add the .NET tools folder to your `PATH`:
 
 | OS | Tools folder |
-|---|---|
+| --- | --- |
 | macOS / Linux | `~/.dotnet/tools` (e.g. `export PATH="$HOME/.dotnet/tools:$PATH"` in `~/.zshrc` or `~/.bashrc`) |
 | Windows | `%USERPROFILE%\.dotnet\tools` (the installer normally adds this) |
 
@@ -37,7 +37,7 @@ To build from source, run `dotnet pack -c Release -o packages` and then install 
 ytpub reads `.ytpub/client_secret.json` in your user profile folder:
 
 | OS | Full path |
-|---|---|
+| --- | --- |
 | macOS | `/Users/<you>/.ytpub/client_secret.json` |
 | Linux | `/home/<you>/.ytpub/client_secret.json` |
 | Windows | `C:\Users\<you>\.ytpub\client_secret.json` (`%USERPROFILE%\.ytpub\client_secret.json`) |
@@ -61,7 +61,7 @@ If you have more than one downloaded client file, use its full name instead of t
 The same folder later holds:
 
 | Path | Contents |
-|---|---|
+| --- | --- |
 | `.ytpub/client_secret.json` | Your OAuth client (you put it here) |
 | `.ytpub/tokens/` | Refresh tokens per channel alias, in **plain text** |
 | `.ytpub/channels/` | Alias → channel ID records shown by `ytpub auth list` |
@@ -113,7 +113,7 @@ Paths must be absolute and literal. `~`, `$HOME` and `%USERPROFILE%` are not exp
 ### Fields
 
 | Field | Required | YouTube Studio equivalent | Notes |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `channel` | ✅ | — | Alias from `ytpub auth login` |
 | `video` | ✅ | Upload file | `.mp4 .mov .webm .mkv .m4v .avi` |
 | `title` | ✅ | Title | 1–100 characters, no `<` or `>` |
