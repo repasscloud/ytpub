@@ -1,0 +1,22 @@
+{
+  "channel": "sisters-with-mirrors",
+  "video": "/Volumes/LaCie/Developer/swm-podcasts/output/2026-12-18/episode.mp4",
+  "descriptionFile": "/Volumes/LaCie/Developer/swm-podcasts/output/2026-12-18/description.txt",
+  "thumbnail": "/Volumes/LaCie/Developer/swm-podcasts/output/2026-12-18/thumbnail.png",
+  "subtitles": [
+    {
+      "file": "/Volumes/LaCie/Developer/swm-podcasts/output/2026-12-18/english.srt",
+      "language": "en",
+      "name": "English"
+    }
+  ],
+  "title": "Sisters with Mirrors | Season 1 Finale",
+  "tags": ["podcast", "spirituality"],
+  "categoryId": "24",
+  "language": "en-AU",
+  "madeForKids": false,
+  "notifySubscribers": false,
+  "privacy": "private",
+  "publishAt": null,
+  "playlistId": null
+}
