@@ -5,6 +5,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-21
+
+### Added
+
+- `ytpub update VIDEO_ID --publish-at TIME` schedules or reschedules a private video. `--publish-at none` cancels the schedule. The dry run and the result show times in your local timezone.
+
+### Changed
+
+- `publishAt` errors now include an example timestamp.
+
 ## [1.4.1] - 2026-12-21
 
 ### Changed
@@ -75,7 +85,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Upload receipts to prevent repeat submissions from the same manifest.
 - Offline `smoke.sh` checks.
 
-[Unreleased]: ../../compare/v1.4.1...HEAD
+[Unreleased]: ../../compare/v1.5.0...HEAD
+[1.5.0]: ../../compare/v1.4.1...v1.5.0
 [1.4.1]: ../../compare/v1.4.0...v1.4.1
 [1.4.0]: ../../compare/v1.3.0...v1.4.0
 [1.3.0]: ../../compare/v1.2.0...v1.3.0

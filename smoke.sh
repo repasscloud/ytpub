@@ -23,7 +23,8 @@ grep -q 'WARNING: recordingDate is not set (optional)' <<<"$nodate"
 grep -q 'Local checks passed' <<<"$nodate"
 for command in "status example" "scheduled" "auth login ../bad" "update 3TL3XKPIjms" "update bad-id --recording-date 2026-01-01" \
     "update 3TL3XKPIjms --recording-date 2999-01-01" "update 3TL3XKPIjms --audio-language English" "update 3TL3XKPIjms --recording-date" \
-    "update 3TL3XKPIjms --recording-date 2026-01-01"; do
+    "update 3TL3XKPIjms --recording-date 2026-01-01" "update 3TL3XKPIjms --publish-at 2000-01-01T00:00:00Z" \
+    "update 3TL3XKPIjms --publish-at 2027-01-09T19:00" "update 3TL3XKPIjms --publish-at tomorrow" "update 3TL3XKPIjms --publish-at"; do
   if ytpub $command; then exit 1; fi
 done
 echo 'Offline checks passed'

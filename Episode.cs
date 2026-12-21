@@ -57,6 +57,15 @@ record Episode(string Channel, string Video, string Title, bool MadeForKids,
             throw new Exception("Check title (1–100), description (5000 UTF-8 bytes) and remove < or >");
     }
 
+    public static DateTimeOffset ParsePublishAt(string value)
+    {
+        if (!Regex.IsMatch(value, @"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(Z|[+-]\d\d:\d\d)$")
+            || !DateTimeOffset.TryParse(value, System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.None, out var time) || time <= DateTimeOffset.UtcNow)
+            throw new Exception("Scheduling requires private visibility and a future timestamp with UTC offset, e.g. 2027-01-09T19:00:00+10:30");
+        return time.ToUniversalTime();
+    }
+
     public static DateTimeOffset ParseRecordingDate(string value)
     {
         var styles = System.Globalization.DateTimeStyles.AssumeUniversal | System.Globalization.DateTimeStyles.AdjustToUniversal;
@@ -109,11 +118,8 @@ record Episode(string Channel, string Video, string Title, bool MadeForKids,
         DateTimeOffset? schedule = null;
         if (PublishAt != null)
         {
-            if (Privacy != "private" || !Regex.IsMatch(PublishAt, @"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(Z|[+-]\d\d:\d\d)$")
-                || !DateTimeOffset.TryParse(PublishAt, System.Globalization.CultureInfo.InvariantCulture,
-                    System.Globalization.DateTimeStyles.None, out var time) || time <= DateTimeOffset.UtcNow)
-                throw new Exception("Scheduling requires private visibility and a future timestamp with UTC offset");
-            schedule = time.ToUniversalTime();
+            if (Privacy != "private") throw new Exception("Scheduling requires private visibility and a future timestamp with UTC offset");
+            schedule = ParsePublishAt(PublishAt);
         }
         Console.WriteLine($"{Channel} | {Title} | {Privacy} | {schedule:O}");
         Console.WriteLine($"language {Language} | audio {AudioLanguage ?? Language} | recorded {(recorded == null ? "not set" : recorded.Value.ToString("yyyy-MM-dd"))} | license {License ?? "default"} | localizations {localized.Count}");

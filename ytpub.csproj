@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>ytpub</ToolCommandName>
-    <Version>1.4.1</Version>
+    <Version>1.5.0</Version>
     <Authors>Danijel-James Wynyard-McClay</Authors>
     <Description>Command-line YouTube uploader driven by a JSON manifest per episode.</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>

@@ -12,7 +12,7 @@ ytpub auth login ALIAS
 ytpub auth list
 ytpub upload MANIFEST [--dry-run]
 ytpub status VIDEO_ID [--channel ALIAS]
-ytpub update VIDEO_ID [--recording-date DATE] [--audio-language CODE] [--channel ALIAS] [--dry-run]
+ytpub update VIDEO_ID [--recording-date DATE] [--audio-language CODE] [--publish-at TIME|none] [--channel ALIAS] [--dry-run]
 ytpub scheduled [--channel ALIAS]
 ytpub playlists [--channel ALIAS]
 """;
@@ -43,7 +43,7 @@ try
     string? channelOption = null;
     if (args is ["update", _, ..])
     {
-        DateTimeOffset? date = null; string? audio = null; var dry = false;
+        DateTimeOffset? date = null, publishAt = null; string? audio = null; bool dry = false, schedule = false;
         for (var i = 2; i < args.Length; i++)
         {
             string Next() => i + 1 < args.Length ? args[++i] : throw new Exception($"{args[i]} needs a value");
@@ -54,6 +54,11 @@ try
                     audio = Next();
                     if (!Episode.IsLanguage(audio)) throw new Exception("Invalid audio language, e.g. en-AU");
                     break;
+                case "--publish-at":
+                    var value = Next();
+                    publishAt = value == "none" ? null : Episode.ParsePublishAt(value);
+                    schedule = true;
+                    break;
                 case "--channel": channelOption = Next(); break;
                 case "--dry-run": dry = true; break;
                 default: throw new Exception(usage);
@@ -61,8 +66,9 @@ try
         }
         if (!System.Text.RegularExpressions.Regex.IsMatch(args[1], "^[A-Za-z0-9_-]{11}$"))
             throw new Exception("Expected an 11-character video ID, e.g. 3TL3XKPIjms");
-        if (date == null && audio == null) throw new Exception("Pass --recording-date and/or --audio-language");
-        update = new UpdateRequest(args[1], date, audio, dry);
+        if (date == null && audio == null && !schedule)
+            throw new Exception("Pass at least one of --recording-date, --audio-language or --publish-at");
+        update = new UpdateRequest(args[1], date, audio, schedule, publishAt, dry);
     }
     if (args is ["upload",_] or ["upload",_,"--dry-run"])
     {
@@ -107,7 +113,7 @@ try
         await Publisher.Upload(api, episode, metadata!, args[1], channel.Id);
     else if (update != null)
     {
-        var query = api.Videos.List("snippet,recordingDetails");
+        var query = api.Videos.List("snippet,recordingDetails,status");
         query.Id = update.VideoId;
         var v = (await query.ExecuteAsync()).Items.SingleOrDefault();
         if (v == null || v.Snippet.ChannelId != channel.Id) throw new Exception("Video not found on selected channel");
@@ -132,9 +138,27 @@ try
             };
             parts.Add("snippet");
         }
+        if (update.Schedule)
+        {
+            var st = v.Status;
+            if (st.PrivacyStatus != "private")
+                throw new Exception($"Only private videos can be scheduled; this one is {st.PrivacyStatus}. Make it private in Studio first.");
+            Console.WriteLine($"publish at: {Local(st.PublishAtDateTimeOffset) ?? "not scheduled"} -> {Local(update.PublishAt) ?? "not scheduled (stays private)"}");
+            // videos.update replaces the whole status part, so send back every writable field we can read.
+            // YouTube never returns containsSyntheticMedia, so it can't be carried over here.
+            body.Status = new VideoStatus
+            {
+                PrivacyStatus = "private", PublishAtDateTimeOffset = update.PublishAt,
+                License = st.License, Embeddable = st.Embeddable, PublicStatsViewable = st.PublicStatsViewable,
+                SelfDeclaredMadeForKids = st.SelfDeclaredMadeForKids ?? st.MadeForKids
+            };
+            parts.Add("status");
+        }
         if (update.DryRun) { Console.WriteLine("Dry run: nothing changed."); return 0; }
-        await api.Videos.Update(body, string.Join(",", parts)).ExecuteAsync();
+        var result = await api.Videos.Update(body, string.Join(",", parts)).ExecuteAsync();
         Console.WriteLine("updated");
+        if (update.Schedule)
+            Console.WriteLine($"YouTube now reports publish at: {Local(result.Status?.PublishAtDateTimeOffset) ?? "not scheduled"}");
     }
     else if (args[0] == "status")
     {
@@ -187,4 +211,7 @@ try
 }
 catch (Exception ex) { Console.Error.WriteLine(ex.Message); return 1; }
 
-record UpdateRequest(string VideoId, DateTimeOffset? RecordingDate, string? AudioLanguage, bool DryRun);
+static string? Local(DateTimeOffset? time) => time?.ToLocalTime().ToString("yyyy-MM-dd HH:mm 'UTC'zzz");
+
+record UpdateRequest(string VideoId, DateTimeOffset? RecordingDate, string? AudioLanguage,
+    bool Schedule, DateTimeOffset? PublishAt, bool DryRun);

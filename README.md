@@ -25,7 +25,7 @@ The Linux binaries are built on Ubuntu 24.04 and need glibc 2.39 or newer, plus 
 
 With the [.NET 10 SDK](https://dotnet.microsoft.com/download) on macOS, Linux or Windows:
 
-    dotnet tool install --global ytpub --version 1.4.1 --add-source "$PWD/packages"
+    dotnet tool install --global ytpub --version 1.5.0 --add-source "$PWD/packages"
 
 Run this from a clone of this repository. To upgrade, use `dotnet tool update` with the same arguments. If `ytpub` is not found afterwards, add the .NET tools folder to your `PATH`:
 
@@ -195,8 +195,14 @@ The upload writes `youtube.json.receipt.json` next to the manifest to record its
     ytpub update VIDEO_ID --recording-date 2026-11-14 --dry-run
     ytpub update VIDEO_ID --recording-date 2026-11-14
     ytpub update VIDEO_ID --audio-language en-AU
+    ytpub update VIDEO_ID --publish-at 2027-01-09T19:00:00+10:30
+    ytpub update VIDEO_ID --publish-at none
 
 `update` changes only the fields you pass and leaves the rest of the video as it is. `--dry-run` fetches the video and shows each change as `old -> new` without saving anything. If you have saved more than one channel, add `--channel ALIAS`.
+
+`--publish-at` schedules or reschedules a private video. It uses the same format as `publishAt` in the manifest: a future time with seconds and a UTC offset. `--publish-at none` cancels the schedule, and the video stays private. Only private videos that have never been published can be scheduled.
+
+YouTube's API replaces a video's whole visibility settings in one go. So when you change the schedule, ytpub reads the current licence, embedding, likes and made-for-kids settings and sends them back unchanged. YouTube never reports the *altered or synthetic content* setting, though, so ytpub can't carry it over. If you set `containsSyntheticMedia` to `true` when you uploaded, check that setting in Studio after rescheduling.
 
 ## Other commands
 
