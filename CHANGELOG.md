@@ -5,6 +5,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-21
+
+### Changed
+
+- The missing-`recordingDate` warning now says the field is optional and that the upload goes ahead without it.
+- After an upload without a recording date, ytpub prints the `ytpub update <video id> --recording-date YYYY-MM-DD --channel <alias>` command for the new video.
+- The smoke test checks that a manifest without `recordingDate` passes with a warning.
+
 ## [1.4.0] - 2026-12-21
 
 ### Added
@@ -67,7 +75,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Upload receipts to prevent repeat submissions from the same manifest.
 - Offline `smoke.sh` checks.
 
-[Unreleased]: ../../compare/v1.4.0...HEAD
+[Unreleased]: ../../compare/v1.4.1...HEAD
+[1.4.1]: ../../compare/v1.4.0...v1.4.1
 [1.4.0]: ../../compare/v1.3.0...v1.4.0
 [1.3.0]: ../../compare/v1.2.0...v1.3.0
 [1.2.0]: ../../compare/v1.1.0...v1.2.0

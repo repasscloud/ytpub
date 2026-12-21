@@ -97,5 +97,7 @@ static class Publisher
             Save("playlist");
         }
         Save("complete");
+        if (m.Recorded == null)
+            Console.Error.WriteLine($"WARNING: no recording date was set. To add it to this video:\n  ytpub update {id} --recording-date YYYY-MM-DD --channel {e.Channel}");
     }
 }

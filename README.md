@@ -25,7 +25,7 @@ The Linux binaries are built on Ubuntu 24.04 and need glibc 2.39 or newer, plus 
 
 With the [.NET 10 SDK](https://dotnet.microsoft.com/download) on macOS, Linux or Windows:
 
-    dotnet tool install --global ytpub --version 1.4.0 --add-source "$PWD/packages"
+    dotnet tool install --global ytpub --version 1.4.1 --add-source "$PWD/packages"
 
 Run this from a clone of this repository. To upgrade, use `dotnet tool update` with the same arguments. If `ytpub` is not found afterwards, add the .NET tools folder to your `PATH`:
 
@@ -146,7 +146,7 @@ Paths must be absolute and literal. `~`, `$HOME` and `%USERPROFILE%` are not exp
 | `categoryId` | | Category | Default `24` (Entertainment). `22` is People & Blogs, `27` is Education, `28` is Science & Technology |
 | `language` | | **Title and description language** | BCP-47 code. Default `en-AU` |
 | `audioLanguage` | | **Video language** | Spoken language. Defaults to `language` |
-| `recordingDate` | | **Recording date** | `2026-12-18`, or `2026-12-18T19:00:00+10:30`. Must not be in the future. If it's missing, ytpub prints a warning and YouTube shows no recording date |
+| `recordingDate` | | **Recording date** | `2026-12-18`, or `2026-12-18T19:00:00+10:30`. Must not be in the future. Optional. If it's missing, the upload still goes ahead with a warning, and at the end ytpub prints the exact `ytpub update` command to add it |
 | `containsSyntheticMedia` | | Altered content | `true` if realistic altered or synthetic content is present |
 | `paidProductPlacement` | | Paid promotion | `true` if the video has sponsorships or paid placement |
 | `license` | | Licence | `youtube` (Standard YouTube Licence) or `creativeCommon` |

@@ -17,7 +17,10 @@ for edit in 's|/[^"]*episode.mp4|relative.mp4|' 's/english.srt/missing.srt/' 's/
   if ytpub upload "$temp/bad.json" --dry-run; then exit 1; fi
 done
 sed '/"recordingDate"/d' "$temp/test.json" > "$temp/nodate.json"
-ytpub upload "$temp/nodate.json" --dry-run 2>&1 | grep -q 'WARNING: recordingDate is not set'
+# recordingDate is optional: a missing date warns but must not fail the upload checks.
+nodate=$(ytpub upload "$temp/nodate.json" --dry-run 2>&1)
+grep -q 'WARNING: recordingDate is not set (optional)' <<<"$nodate"
+grep -q 'Local checks passed' <<<"$nodate"
 for command in "status example" "scheduled" "auth login ../bad" "update 3TL3XKPIjms" "update bad-id --recording-date 2026-01-01" \
     "update 3TL3XKPIjms --recording-date 2999-01-01" "update 3TL3XKPIjms --audio-language English" "update 3TL3XKPIjms --recording-date" \
     "update 3TL3XKPIjms --recording-date 2026-01-01"; do

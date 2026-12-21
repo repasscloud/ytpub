@@ -118,7 +118,7 @@ record Episode(string Channel, string Video, string Title, bool MadeForKids,
         Console.WriteLine($"{Channel} | {Title} | {Privacy} | {schedule:O}");
         Console.WriteLine($"language {Language} | audio {AudioLanguage ?? Language} | recorded {(recorded == null ? "not set" : recorded.Value.ToString("yyyy-MM-dd"))} | license {License ?? "default"} | localizations {localized.Count}");
         if (recorded == null)
-            Console.Error.WriteLine("WARNING: recordingDate is not set, so YouTube will show no recording date. Add e.g. \"recordingDate\": \"2026-12-18\" to the manifest, or set it later with ytpub update VIDEO_ID --recording-date DATE.");
+            Console.Error.WriteLine("WARNING: recordingDate is not set (optional). The upload will go ahead without it. Add e.g. \"recordingDate\": \"2026-12-18\" to the manifest, or add it after the upload with the ytpub update command printed at the end.");
         return new Metadata(description, schedule, recorded, localized);
     }
 }
