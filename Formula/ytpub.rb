@@ -5,23 +5,23 @@ class Ytpub < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/repasscloud/ytpub/releases/download/v1.4.0/ytpub-1.4.0-osx-arm64.tar.gz"
-      sha256 "757d5ba996782291247708f24aa7ec6ae3ac07ce37ed3da8a095f24b2fd34334"
+      url "https://github.com/repasscloud/ytpub/releases/download/v1.4.1/ytpub-1.4.1-osx-arm64.tar.gz"
+      sha256 "96e9200d65f71bf754f674beca9d3a83dfd16fe31107750511f997fc934d874b"
     end
     on_intel do
-      url "https://github.com/repasscloud/ytpub/releases/download/v1.4.0/ytpub-1.4.0-osx-x64.tar.gz"
-      sha256 "83ae5ab364c3ba6d3a7a8cb3f51b588e951e9ecfcad00f967742e36485032c9d"
+      url "https://github.com/repasscloud/ytpub/releases/download/v1.4.1/ytpub-1.4.1-osx-x64.tar.gz"
+      sha256 "c22c8c1b573b9cd8ec18f579901e315308e295650d771a8315730aa88cbcb242"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/repasscloud/ytpub/releases/download/v1.4.0/ytpub-1.4.0-linux-arm64.tar.gz"
-      sha256 "bf64e7f8c38f65a405355c921bf646d056e51b3af08c34cb95b09fd6b3d9ff7d"
+      url "https://github.com/repasscloud/ytpub/releases/download/v1.4.1/ytpub-1.4.1-linux-arm64.tar.gz"
+      sha256 "faf8dcb1437a89e6d20e5d4d146687e002c94b7a198654e9412ad6e54e2001db"
     end
     on_intel do
-      url "https://github.com/repasscloud/ytpub/releases/download/v1.4.0/ytpub-1.4.0-linux-x64.tar.gz"
-      sha256 "27aa0bd582a005b3b14b9f23ad71ba696905bd77fcf03eca99a026251bcc4d8e"
+      url "https://github.com/repasscloud/ytpub/releases/download/v1.4.1/ytpub-1.4.1-linux-x64.tar.gz"
+      sha256 "3615de142b98e36a49447e1f32034ac1f4cb2619e793d49e4d68ac990d6d4e49"
     end
   end
 
