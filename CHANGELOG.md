@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- The Homebrew formula now lives in the RePass Cloud tap: `brew install repasscloud/tap/ytpub`. This repository no longer serves as a tap.
+
 ## [1.6.0] - 2026-12-22
 
 ### Added

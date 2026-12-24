@@ -32,8 +32,9 @@ To test against the real API, use a private test channel and `"privacy": "privat
 2. Bump `<Version>` in `ytpub.csproj` and the version in the README's .NET tool install command.
 3. Run `dotnet pack -c Release -o packages`, `bash smoke.sh` and `scripts/build-native.sh`.
 4. Commit and push, then tag and push the tag: `git tag -a vX.Y.Z -m "vX.Y.Z" && git push origin vX.Y.Z`.
-5. The **release** workflow builds the binaries for macOS and Linux, smoke-tests them and creates the GitHub release.
-6. Once the release exists, run `scripts/update-formula.sh X.Y.Z`, check the result with `brew install --build-from-source ./Formula/ytpub.rb && brew test ytpub`, then commit and push `Formula/ytpub.rb`.
+5. The **release** workflow does the rest: it builds and smoke-tests the macOS and Linux binaries, creates the GitHub release, and pushes `Formula/ytpub.rb` to the `dev` branch of [homebrew-tap](https://github.com/repasscloud/homebrew-tap). The tap validates it and promotes it to `main`.
+
+The Homebrew step needs the `HOMEBREW_TAP_DEPLOY_KEY` secret: the private half of a deploy key with write access to `homebrew-tap`.
 
 Native AOT notes: `Google.Apis*` and `Newtonsoft.Json` rely on reflection, so `ytpub.csproj` roots them with `TrimmerRootAssembly`. Don't remove those lines. Without them the binary builds, but every API call fails at runtime. Keep app JSON on the source-generated `AppJson` context in `Json.cs`.
 

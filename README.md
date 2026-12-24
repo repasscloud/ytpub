@@ -10,8 +10,7 @@ Upload videos to YouTube from the command line. Each episode has a JSON manifest
 
 ### Homebrew (macOS and Linux)
 
-    brew tap repasscloud/ytpub https://github.com/repasscloud/ytpub
-    brew install repasscloud/ytpub/ytpub
+    brew install repasscloud/tap/ytpub
 
 This installs a single native binary (Apple Silicon, Intel, Linux x64 and Linux arm64). It doesn't need .NET. Upgrade with `brew upgrade ytpub`.
 

@@ -1,16 +1,18 @@
 #!/usr/bin/env bash
-# Regenerate Formula/ytpub.rb from the .sha256 files of a published GitHub release.
-# Usage: scripts/update-formula.sh 1.3.0
+# Write Formula/ytpub.rb into a checkout of repasscloud/homebrew-tap, using the
+# .sha256 files of a published GitHub release. The release workflow runs this and
+# pushes the result to the tap's dev branch.
+# Usage: scripts/update-formula.sh 1.3.0 path/to/homebrew-tap
 set -euo pipefail
-cd "$(dirname "$0")/.."
 version=${1:?version, e.g. 1.3.0}
 repo=repasscloud/ytpub
+tap=${2:?path to a homebrew-tap checkout}
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 gh release download "v$version" --repo "$repo" --pattern '*.sha256' --dir "$tmp"
 sha() { cut -d' ' -f1 "$tmp/ytpub-$version-$1.tar.gz.sha256"; }
 url() { echo "https://github.com/$repo/releases/download/v$version/ytpub-$version-$1.tar.gz"; }
-cat > Formula/ytpub.rb <<RUBY
+cat > "$tap/Formula/ytpub.rb" <<RUBY
 class Ytpub < Formula
   desc "Upload videos to YouTube from a JSON manifest per episode"
   homepage "https://github.com/$repo"
@@ -55,4 +57,4 @@ class Ytpub < Formula
   end
 end
 RUBY
-echo "Wrote Formula/ytpub.rb for $version"
+echo "Wrote $tap/Formula/ytpub.rb for $version"

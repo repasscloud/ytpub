@@ -56,3 +56,38 @@ jobs:
           version="${GITHUB_REF_NAME#v}"
           awk -v v="$version" '$0 ~ "^## \\[" v "\\]" {on=1; next} on && /^## \[/ {exit} on' CHANGELOG.md > notes.md
           gh release create "$GITHUB_REF_NAME" dist/*.tar.gz dist/*.sha256 --title "ytpub $version" --notes-file notes.md
+
+  # Pushes to the tap's dev branch only. The tap validates the formula there and
+  # promotes it to main by itself.
+  homebrew:
+    needs: release
+    if: ${{ !contains(github.ref_name, '-') }} # not for pre-releases such as v2.0.0-rc.1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          repository: repasscloud/homebrew-tap
+          ref: dev
+          ssh-key: ${{ secrets.HOMEBREW_TAP_DEPLOY_KEY }}
+          path: tap
+      - name: Write Formula/ytpub.rb
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/update-formula.sh "${GITHUB_REF_NAME#v}" tap
+      - name: Commit and push to the dev branch
+        working-directory: tap
+        run: |
+          git add Formula/ytpub.rb
+          if git diff --cached --quiet; then
+            echo "The tap already has ytpub $GITHUB_REF_NAME."
+            exit 0
+          fi
+          git diff --cached
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -qm "update ytpub $GITHUB_REF_NAME"
+          git push origin HEAD:refs/heads/dev
